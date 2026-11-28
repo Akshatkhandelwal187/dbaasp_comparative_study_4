@@ -9,6 +9,8 @@ by **length** and **amino acid composition** (Composition Profiler enrichment ag
 All labels are existing DBAASP columns; no new peptide properties are calculated. Scripts are short, numbered and read top to bottom.
 A full explanation of the study (methods, decisions, results, limitations) is in [`docs/`](docs/README.md): an in-depth research guide and a draft article.
 
+See [`DATASET_MAP.md`](DATASET_MAP.md) for which script produced which dataset.
+
 ## Folder map
 
 ```
