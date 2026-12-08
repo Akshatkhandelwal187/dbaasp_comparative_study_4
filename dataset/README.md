@@ -1,6 +1,6 @@
 # Dataset: DBAASP Natural and Synthetic peptides after cleaning and CD-HIT (90 % identity)
 
-This folder turns the raw DBAASP subsets (`../raw_data/dbaasp_datasets_corrected.zip`, files `by_origin/Natural.csv` and
+This folder turns the raw DBAASP subsets (`../raw_data/dbaasp_datasets.zip`, files `by_origin/Natural.csv` and
 `by_origin/Synthetic.csv`) into one clean, redundancy-reduced set of **11,716 peptides: 2,552 Natural and 9,164 Synthetic**.
 That set is the input of the analysis in [`../natural_vs_synthetic_balanced/`](../natural_vs_synthetic_balanced/README.md).
 The zip itself is built from the DBAASP export by `../data collection/build_subsets.py`.
@@ -99,7 +99,7 @@ cd-hit -i input_ge10aa.fasta -o cdhit_ge10aa.fasta -c 0.9 -n 5 -d 0 -l 9 -M 0 -T
 ```bash
 pip install -r requirements.txt
 sudo apt-get install cd-hit                                # or: conda install -c bioconda cd-hit   (tested with 4.8.1)
-python "data collection/build_subsets.py"                  # only when the export changes: rebuilds raw_data/dbaasp_datasets_corrected.zip
+python "data collection/build_subsets.py"                  # only when the export changes: rebuilds raw_data/dbaasp_datasets.zip
 python dataset/scripts/01_remove_redundancy.py
 python dataset/scripts/02_check_cdhit_result.py            # optional: checks and what-ifs
 python dataset/scripts/03_sequences_lost_xlsx.py           # optional: the loss table as a spreadsheet

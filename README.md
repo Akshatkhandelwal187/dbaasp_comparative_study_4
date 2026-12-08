@@ -8,11 +8,11 @@ cut down to the size of the Natural group by random sampling (10 draws), so both
 
 ```
 data collection/
-    combined_df/peptides *.csv      DBAASP peptide list, 13 export pages (25,542 peptides)
-    kingdom/peptides *.csv          DBAASP peptide lists per kingdom
-    dbaasp_data_final.ipynb         the original notebook (annotation and subsets)
-    build_subsets.py                script version of the notebook: rebuilds raw_data/ from the export pages
-raw_data/dbaasp_datasets_corrected.zip   subsets by origin, length class, domain, kingdom, target group, target object (+ manifest)
+    downloaded_datasets/peptides *.csv              DBAASP peptide list, 13 export pages (25,542 peptides)
+    kingdom-wise_downloaded_natural/peptides *.csv  DBAASP peptide lists per kingdom (natural peptides)
+    dbaasp_data_final.ipynb                         the original notebook (annotation and subsets)
+    build_subsets.py                                script version of the notebook: rebuilds raw_data/ from the export pages
+raw_data/dbaasp_datasets.zip        subsets by origin, length class, domain, kingdom, target group, target object (+ manifest)
 manifest.csv                        rows per subset
 dataset/                            cleaning + CD-HIT 90 % -> 11,716 peptides (2,552 Natural, 9,164 Synthetic), loss accounting
 natural_vs_synthetic_balanced/      Natural vs 10 random Synthetic samples of 2,552: length, length-category tests, amino acid enrichment
@@ -24,12 +24,12 @@ natural_vs_synthetic_balanced/      Natural vs 10 random Synthetic samples of 2,
 
 ## Data collection
 
-The DBAASP peptide list was exported from the DBAASP website as 13 CSV pages (`data collection/combined_df/`, 2,000 rows each, the last 1,542):
+The DBAASP peptide list was exported from the DBAASP website as 13 CSV pages (`data collection/downloaded_datasets/`, 2,000 rows each, the last 1,542):
 25,542 peptides, 25,542 distinct IDs, columns `ID, COMPLEXITY, NAME, N TERMINUS, SEQUENCE, C TERMINUS, SYNTHESIS TYPE, TARGET GROUP, TARGET OBJECT`.
-The peptide lists per source kingdom were exported separately (`data collection/kingdom/`).
+The peptide lists per source kingdom were exported separately (`data collection/kingdom-wise_downloaded_natural/`).
 `build_subsets.py` (the notebook as a script) adds `ORIGIN` (Ribosomal / Nonribosomal -> Natural, Synthetic -> Synthetic), length and length class,
 tokenised target group and target object, kingdom (matched by ID) and domain, and 12 activity flags, and writes the subsets to
-`raw_data/dbaasp_datasets_corrected.zip`. The analysis uses `by_origin/Natural.csv` (4,178) and `by_origin/Synthetic.csv` (21,364).
+`raw_data/dbaasp_datasets.zip`. The analysis uses `by_origin/Natural.csv` (4,178) and `by_origin/Synthetic.csv` (21,364).
 
 ## Pipeline
 
@@ -38,7 +38,7 @@ pip install -r requirements.txt
 sudo apt-get install cd-hit                          # tested with 4.8.1
 git clone https://github.com/vvacic/cprofiler && pip install -e cprofiler      # -e is required
 
-python "data collection/build_subsets.py"            # export pages -> raw_data/dbaasp_datasets_corrected.zip
+python "data collection/build_subsets.py"            # export pages -> raw_data/dbaasp_datasets.zip
 python dataset/scripts/01_remove_redundancy.py       # cleaning + CD-HIT -> 11,716 peptides (2,552 Natural, 9,164 Synthetic)
 python dataset/scripts/02_check_cdhit_result.py      # optional: checks
 python dataset/scripts/03_sequences_lost_xlsx.py     # optional: loss table as a spreadsheet
