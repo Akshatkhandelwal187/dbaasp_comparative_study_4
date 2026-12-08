@@ -10,7 +10,7 @@ cut down to the size of the Natural group by random sampling (10 draws), so both
 data collection/
     downloaded_datasets/peptides *.csv              DBAASP peptide list, 13 export pages (25,542 peptides)
     kingdom-wise_downloaded_natural/peptides *.csv  DBAASP peptide lists per kingdom (natural peptides)
-    dbaasp_data_final.ipynb                         the original notebook (annotation and subsets)
+    dbaasp_datasets_generation.ipynb                         the original notebook (annotation and subsets)
     build_subsets.py                                script version of the notebook: rebuilds raw_data/ from the export pages
 raw_data/dbaasp_datasets.zip        subsets by origin, length class, domain, kingdom, target group, target object (+ manifest)
 manifest.csv                        rows per subset

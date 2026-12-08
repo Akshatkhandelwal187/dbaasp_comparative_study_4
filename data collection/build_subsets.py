@@ -1,4 +1,4 @@
-"""Rebuild raw_data/dbaasp_datasets.zip from the DBAASP export pages (script version of dbaasp_data_final.ipynb).
+"""Rebuild raw_data/dbaasp_datasets.zip from the DBAASP export pages (script version of dbaasp_datasets_generation.ipynb).
 
 Reads   data collection/downloaded_datasets/peptides *.csv   13 export pages of the DBAASP peptide list
         data collection/kingdom-wise_downloaded_natural/peptides *.csv       DBAASP peptide lists per kingdom
