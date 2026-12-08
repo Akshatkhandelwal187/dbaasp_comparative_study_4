@@ -13,7 +13,7 @@ The steps are the notebook's, in the same order and with the same labels, so the
   * KINGDOM by matching the ID with the per-kingdom lists (several kingdoms -> joined with ', '; none -> 'Unclassified'); DOMAIN from KINGDOM
   * 12 activity columns from TARGET GROUP (added before the target-group and target-object subsets are written, as in the notebook;
     one difference: an empty TARGET GROUP counts as 0 activities here, the notebook counted it as one activity called "nan")
-Usage:  python "data collection/build_subsets.py"  [--out <zip>]
+Usage:  python "data collection/build_datasets.py"  [--out <zip>]
 """
 import argparse
 import io
