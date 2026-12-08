@@ -3,7 +3,7 @@
 This repository builds a cleaned, redundancy-reduced set of antimicrobial peptides (AMPs) from DBAASP and compares classes of peptides
 by **length** and **amino acid composition** (Composition Profiler enrichment against SwissProt proteins and non-antimicrobial peptides):
 
-* **Natural vs Synthetic**: [`deliverables/`](deliverables/README.md)
+* **Natural vs Synthetic**: [`deliverables/`](deliverables/README.md); the same with size-matched Synthetic samples (10 random draws of 2,552): [`natural_vs_synthetic_balanced/`](natural_vs_synthetic_balanced/README.md)
 * **Source organism, synthesis type, function (target group) and target object**: [`class_comparisons/`](class_comparisons/README.md)
 
 All labels are existing DBAASP columns; no new peptide properties are calculated. Scripts are short, numbered and read top to bottom.
@@ -21,6 +21,7 @@ raw_data/dbaasp_datasets_corrected.zip   subsets by origin, length class, domain
 manifest.csv                        rows per subset
 deliverables/                       reference dataset: cleaning, CD-HIT 90 %, loss accounting, Natural vs Synthetic figures
 class_comparisons/                  the same figures and tables for the other classifications
+natural_vs_synthetic_balanced/      Natural vs 10 random Synthetic samples of the same size (2,552)
 docs/                               research guide and draft article (LaTeX + PDF)
 ```
 
