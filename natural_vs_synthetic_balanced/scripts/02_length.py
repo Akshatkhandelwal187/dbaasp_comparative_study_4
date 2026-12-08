@@ -1,20 +1,15 @@
 """Balanced step 2 - length of Natural vs the 10 Synthetic samples (run 01_sample.py first).
 
 Reads   tables/sampled_ids.csv, ../dataset/tables/peptide_metadata.csv
-Writes  tables/length_by_draw.csv          per draw: n, median, mean, Q1, Q3, % per length category, Mann-Whitney U (Natural vs sample)
+Writes  tables/length_by_draw.csv          per draw: n, median, mean, Q1, Q3, % per length category
         tables/length_summary.csv          Natural and the 10-draw mean / min / max of the sample
-        tables/length_category_tests.csv   per draw x length category: counts, % of each group, difference (percentage points),
-                                           Fisher's exact test p, Bonferroni-corrected p (x 4 categories), significant yes/no
-        tables/length_category_tests_summary.csv  per category: Natural %, sample % min-max, difference min-max, largest corrected p,
-                                           number of draws significant
+        tables/length_categories.csv       per draw x length category: counts, % of each group, difference (percentage points),
+                                           group with the larger share
+        tables/length_categories_summary.csv  per category: Natural %, sample % min-max, difference min-max, group with the larger share
         figures/length_histogram_counts.png        Natural vs Synthetic draw 1 as counts; shaded band = min-max of the 10 draws per bin
         figures/length_category_fraction_bar.png   share per length category; Synthetic bar = mean of the draws, whisker = min-max
 
-Tests
-  * overall length: Mann-Whitney U, two-sided; rank-biserial r = 2U / (n1 n2) - 1 with Natural as the first group (r > 0: Natural longer)
-  * each length category: Fisher's exact test, two-sided, on the 2 x 2 table (in the category / not) x (Natural / Synthetic sample);
-    Bonferroni over the 4 categories (p x 4, capped at 1), significant if the corrected p < 0.05.
-    Effect = difference in percentage points, Natural % - Synthetic %.
+Difference = Natural % - Synthetic %, in percentage points.
 Length categories: Ultrashort 3-9, Short 10-24, Medium 25-50, Long 51-100 aa.
 """
 from pathlib import Path
@@ -24,7 +19,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 HERE = Path(__file__).resolve().parent.parent
 meta = pd.read_csv(HERE.parent / "dataset" / "tables" / "peptide_metadata.csv")
@@ -45,47 +39,38 @@ def describe(L):
     return out
 
 
-def mwu(L):
-    u = stats.mannwhitneyu(NAT, L, alternative="two-sided")
-    return {"rank_biserial_r": round(2 * u.statistic / (len(NAT) * len(L)) - 1, 3), "p_value": u.pvalue}
-
-
-by_draw = pd.DataFrame([{"draw": d, **describe(L), **mwu(L)} for d, L in DRAWS.items()])
+by_draw = pd.DataFrame([{"draw": d, **describe(L)} for d, L in DRAWS.items()])
 by_draw.to_csv(HERE / "tables" / "length_by_draw.csv", index=False)
 cols = [c for c in by_draw.columns if c not in ("draw", "n")]
 summary = pd.DataFrame([{"group": "Natural", **describe(NAT)},
-                        {"group": "Synthetic sample, mean of 10 draws", "n": len(NAT), **by_draw[cols].drop(columns="p_value").mean().round(3)},
+                        {"group": "Synthetic sample, mean of 10 draws", "n": len(NAT), **by_draw[cols].mean().round(3)},
                         {"group": "Synthetic sample, min of 10 draws", "n": len(NAT), **by_draw[cols].min()},
                         {"group": "Synthetic sample, max of 10 draws", "n": len(NAT), **by_draw[cols].max()}])
 summary.to_csv(HERE / "tables" / "length_summary.csv", index=False)
 print(by_draw.to_string(index=False))
 print(summary.T.to_string())
 
-# ---------------------------------------------------------------- length-category tests (Fisher, Bonferroni over 4 categories)
+# ---------------------------------------------------------------- length categories per draw
 def cat_counts(L):
     return [int(((L >= lo) & (L <= hi)).sum()) for _, lo, hi in CATS]
 
 
 nat_c = cat_counts(NAT)
-tests = []
+rows = []
 for d, L in DRAWS.items():
     syn_c = cat_counts(L)
     for (name, _, _), a, b in zip(CATS, nat_c, syn_c):
-        p = stats.fisher_exact([[a, len(NAT) - a], [b, len(L) - b]])[1]
-        p_corr = min(1.0, p * len(CATS))
-        tests.append({"draw": d, "category": name, "n_Natural": a, "n_Synthetic": b,
+        rows.append({"draw": d, "category": name, "n_Natural": a, "n_Synthetic": b,
                       "%_Natural": round(100 * a / len(NAT), 2), "%_Synthetic": round(100 * b / len(L), 2),
                       "difference_points": round(100 * (a / len(NAT) - b / len(L)), 2),
-                      "p_fisher": p, "p_bonferroni": p_corr, "significant": p_corr < 0.05,
                       "more_in": "Natural" if a / len(NAT) > b / len(L) else "Synthetic"})
-tests = pd.DataFrame(tests)
-tests.to_csv(HERE / "tables" / "length_category_tests.csv", index=False)
-cat_sum = tests.groupby("category", sort=False).agg(
+cats = pd.DataFrame(rows)
+cats.to_csv(HERE / "tables" / "length_categories.csv", index=False)
+cat_sum = cats.groupby("category", sort=False).agg(
     pct_Natural=("%_Natural", "first"), pct_Synthetic_min=("%_Synthetic", "min"), pct_Synthetic_max=("%_Synthetic", "max"),
     difference_min=("difference_points", "min"), difference_max=("difference_points", "max"),
-    p_bonferroni_largest=("p_bonferroni", "max"), draws_significant=("significant", "sum"),
     more_in=("more_in", lambda v: v.iloc[0] if v.nunique() == 1 else "varies")).reset_index()
-cat_sum.to_csv(HERE / "tables" / "length_category_tests_summary.csv", index=False)
+cat_sum.to_csv(HERE / "tables" / "length_categories_summary.csv", index=False)
 print(cat_sum.to_string(index=False))
 
 
@@ -136,18 +121,14 @@ for xi, v in zip(x - w / 2 - 0.01, nat_pct):
     ax.annotate(f"{v:.1f}", (xi, v), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.5, color=INK2)
 for xi, v, hi in zip(x + w / 2 + 0.01, mean, syn_pct.max(0)):
     ax.annotate(f"{v:.1f}", (xi, hi), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8.5, color=INK2)
-for xi, (_, row) in zip(x, cat_sum.iterrows()):
-    p = row["p_bonferroni_largest"]
-    ax.annotate(f"p < {10 ** np.ceil(np.log10(p)):.0e}\n({int(row['draws_significant'])}/{len(DRAWS)} draws)",
-                (xi, max(row["pct_Natural"], row["pct_Synthetic_max"]) + 6), ha="center", fontsize=8.5, color=INK2)
 ax.set_xticks(x)
 ax.set_xticklabels([c[0].replace(" ", "\n", 1) for c in CATS])
 ax.set_ylabel("% of the group's peptides")
-ax.set_ylim(0, 85)
+ax.set_ylim(0, 75)
 style(ax)
 ax.legend(frameon=False, fontsize=9.5, labelcolor=INK2, loc="upper right")
 fig.text(0.085, 0.955, "Length categories: Natural vs size-matched Synthetic samples", fontsize=13, fontweight="bold")
-fig.text(0.085, 0.915, "Whisker = min-max over the 10 draws.  p = Fisher exact test, Bonferroni x 4, largest over the draws.",
+fig.text(0.085, 0.915, "Whisker = min-max over the 10 draws.",
          fontsize=9, color=INK2)
 fig.savefig(HERE / "figures" / "length_category_fraction_bar.png")
 plt.close(fig)

@@ -1,5 +1,0 @@
-category,pct_Natural,pct_Synthetic_min,pct_Synthetic_max,difference_min,difference_max,p_bonferroni_largest,draws_significant,more_in
-Ultrashort 3-9 aa,11.17,21.79,24.29,-13.13,-10.62,4.128265174561849e-24,10,Synthetic
-Short 10-24 aa,39.18,61.87,63.95,-24.76,-22.69,8.640483075648069e-59,10,Synthetic
-Medium 25-50 aa,42.79,12.62,13.87,28.92,30.17,1.41289086008152e-119,10,Natural
-Long 51-100 aa,6.86,0.47,0.9,5.96,6.39,1.4969738912220982e-30,10,Natural

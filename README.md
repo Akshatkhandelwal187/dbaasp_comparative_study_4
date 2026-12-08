@@ -15,7 +15,7 @@ data collection/
 raw_data/dbaasp_datasets.zip        subsets by origin, length class, domain, kingdom, target group, target object (+ manifest)
 manifest.csv                        rows per subset
 dataset/                            cleaning + CD-HIT 90 % -> 11,716 peptides (2,552 Natural, 9,164 Synthetic), loss accounting
-natural_vs_synthetic_balanced/      Natural vs 10 random Synthetic samples of 2,552: length, length-category tests, amino acid enrichment
+natural_vs_synthetic_balanced/      Natural vs 10 random Synthetic samples of 2,552: length, length categories, amino acid enrichment
 ```
 
 * How the data were collected and labelled: `data collection/` (below).

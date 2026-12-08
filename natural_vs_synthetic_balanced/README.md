@@ -2,26 +2,26 @@
 
 The cleaned dataset ([`../dataset/`](../dataset/README.md)) has 2,552 Natural and 9,164 Synthetic peptides. To compare groups of the
 **same size**, 2,552 Synthetic peptides are drawn at random (simple random sampling, without replacement) from the 9,164, **10 times**.
-For Natural and for every Synthetic sample: the **length distribution** (with a test for every length category) and the
+For Natural and for every Synthetic sample: the **length distribution** (overall and per length category) and the
 **amino acid enrichment** against two backgrounds.
 
 ```
 natural_vs_synthetic_balanced/
   scripts/01_sample.py                 10 draws of 2,552 Synthetic peptides (draw k = seed k)
-          02_length.py                 length per draw, Mann-Whitney U, Fisher exact test per length category, length figures
+          02_length.py                 length per draw and per length category, length figures
           03_aa_enrichment.py          Composition Profiler: Natural once, each draw, x 2 backgrounds (22 runs, about 1.5 min on 4 cores)
           04_enrichment_summary.py     summary over the draws + enrichment figure
   fasta/natural.fasta                  the 2,552 Natural peptides
   fasta/synthetic_draw01..10.fasta     the 10 samples, 2,552 peptides each
   tables/sampled_ids.csv               draw, ID: which Synthetic peptides are in which draw
-  tables/length_by_draw.csv            per draw: median, mean, quartiles, % per length category, Mann-Whitney r and p
+  tables/length_by_draw.csv            per draw: median, mean, quartiles, % per length category
   tables/length_summary.csv            Natural, and the sample mean / min / max over the draws
-  tables/length_category_tests.csv     per draw and length category: counts, %, difference, Fisher p, Bonferroni p, significant
-  tables/length_category_tests_summary.csv   per length category: ranges over the draws, number of draws significant
+  tables/length_categories.csv         per draw and length category: counts, %, difference, group with the larger share
+  tables/length_categories_summary.csv per length category: ranges over the draws
   tables/aa_enrichment_by_draw.csv     every Composition Profiler run (background x query x draw x amino acid)
   tables/aa_enrichment_summary.csv     per amino acid: Natural; sample mean / min / max; draws significant (enriched / depleted)
   figures/length_histogram_counts.png        Natural vs draw 1 as counts; band = min-max of the 10 draws per 1-aa bin
-  figures/length_category_fraction_bar.png   share per length category; whisker = min-max over the draws; Fisher p per category
+  figures/length_category_fraction_bar.png   share per length category; whisker = min-max over the draws
   figures/amino_acid_enrichment.png          Natural / Synthetic samples x two backgrounds, with the spread over the draws
 ```
 
@@ -45,21 +45,14 @@ python natural_vs_synthetic_balanced/scripts/04_enrichment_summary.py
 * **Equal peptides are not equal residues.** Composition is counted per residue: Natural 68,619 residues, a Synthetic sample 40,583-41,750
   (Synthetic peptides are shorter).
 
-## Statistical tests
+## Amino acid enrichment test
 
-| Test | Question | Effect size | Significant if |
-|---|---|---|---|
-| Mann-Whitney U, two-sided | Are Natural peptides longer overall? | rank-biserial r (-1 to +1; r > 0 = Natural longer) | p < 0.05 |
-| Fisher exact test, two-sided, per length category | Is this category more common in one group? 2 x 2 table: in the category / not x Natural / Synthetic | difference in percentage points | Bonferroni p = 4 x p < 0.05 |
-| Composition Profiler permutation test (official tool, v2.0) | Is this amino acid more or less common than in the background? | fractional difference (peptides - background) / background | p < 0.05 / 20 = 0.0025 |
+The official Composition Profiler (v2.0) compares the amino acid frequencies of a peptide group with a background.
 
-* **Mann-Whitney** ranks all peptides by length and asks whether one group holds the higher ranks. It needs no bell-shaped data
-  (lengths are skewed). r = 2U / (n1 n2) - 1; (1 + r) / 2 is the chance that a random Natural peptide is longer than a random Synthetic one.
-* **Fisher exact test** gives the exact probability of a split at least this uneven if both groups had the same share in the category.
-  It is exact, so it is valid for the small Long counts too. Bonferroni (x 4) because four categories are tested.
+* **Effect:** fractional difference, (peptides - background) / background.
 * **Permutation test:** the labels of whole sequences (peptide vs background) are shuffled 10,000 times; the p-value is the share of
   shuffles with a difference at least as large as the real one (smallest possible value 1 / 10,000, shown as "<0.0001").
-  Seed fixed, so a re-run gives the same table. Bonferroni over the 20 amino acids.
+  Seed fixed, so a re-run gives the same table. Significant if p < 0.0025 (0.05 shared over the 20 amino acids).
 * **Backgrounds** (in `../dataset/background/`): SwissProt (5,002 ordinary proteins: "different from a typical protein?") and
   26,635 non-antimicrobial peptides from PepBench, 2-50 aa ("different from other short peptides?").
 
@@ -73,24 +66,22 @@ python natural_vs_synthetic_balanced/scripts/04_enrichment_summary.py
 | median (aa) | 24 | 13.95 (13.5-14) |
 | mean (aa) | 26.9 | 16.05 (15.90-16.36) |
 | Q1-Q3 | 14-35 | 10-20 in every draw |
-| Mann-Whitney r | | 0.454 (0.440-0.461) |
-| Mann-Whitney p | | 2e-179 to 6e-163 |
 
-Natural peptides are longer in every draw: a random Natural peptide is longer than a random Synthetic one about 73 % of the time.
+Natural peptides are longer in every draw.
 The Synthetic histogram has spikes at 9, 12-13 and 20 aa in every draw, probably convenient design lengths.
 
 ![length categories](figures/length_category_fraction_bar.png)
 
-**Length categories, Fisher exact test (Bonferroni x 4):**
+**Length categories** (difference = Natural % - Synthetic %, in percentage points):
 
-| Category | Natural | Synthetic sample (min-max) | Difference, points (min-max) | Largest corrected p | Significant in | More common in |
-|---|---|---|---|---|---|---|
-| Ultrashort 3-9 aa | 11.2 % | 21.8-24.3 % | -13.1 to -10.6 | 4e-24 | 10 of 10 draws | Synthetic |
-| Short 10-24 aa | 39.2 % | 61.9-64.0 % | -24.8 to -22.7 | 9e-59 | 10 of 10 | Synthetic |
-| Medium 25-50 aa | 42.8 % | 12.6-13.9 % | +28.9 to +30.2 | 1e-119 | 10 of 10 | Natural |
-| Long 51-100 aa | 6.9 % | 0.5-0.9 % | +6.0 to +6.4 | 1e-30 | 10 of 10 | Natural |
+| Category | Natural | Synthetic sample (min-max) | Difference, points (min-max) | More common in |
+|---|---|---|---|---|
+| Ultrashort 3-9 aa | 11.2 % | 21.8-24.3 % | -13.1 to -10.6 | Synthetic |
+| Short 10-24 aa | 39.2 % | 61.9-64.0 % | -24.8 to -22.7 | Synthetic |
+| Medium 25-50 aa | 42.8 % | 12.6-13.9 % | +28.9 to +30.2 | Natural |
+| Long 51-100 aa | 6.9 % | 0.5-0.9 % | +6.0 to +6.4 | Natural |
 
-Every length category differs significantly between Natural and Synthetic peptides, in every draw. Synthetic peptides are concentrated in
+Every length category differs between Natural and Synthetic peptides, in the same direction in every draw. Synthetic peptides are concentrated in
 the Ultrashort and Short categories, Natural peptides in Medium and Long. The biggest shift is Medium (about 30 percentage points);
 Long is a small share of both groups but about 10 times more common among Natural peptides.
 
@@ -122,12 +113,3 @@ and the effect sizes vary little between draws (widest for Trp vs SwissProt: 3.9
   and no Lys excess, while Synthetic samples keep Lys +0.61 and Trp +3.35. Met is low in both (-0.75 Natural, -0.81 Synthetic).
 * **Opposite directions** in Natural and Synthetic for Gly, Pro, Leu (vs SwissProt) and Cys (vs non-AMP).
 * With thousands of peptides almost everything is significant: read the size of the bar. Differences within about +-0.1 are negligible.
-
-## Limits
-
-* **Simple random samples keep the Synthetic length profile**, so the two groups still differ in length, and residue-pooled composition gives
-  long peptides more weight. A length-matched sample would be the test for that (not done here).
-* **`X` -> Ala inflates Alanine** (about 10 % of peptides in both groups carry a former `X`). Read the Ala bars with this in mind.
-* D-amino acids count as their L form. The non-AMP background is used as supplied (its high Lys/Arg content suggests charge-matched negatives).
-  SwissProt release 51 is old and the sample small (5,002 proteins).
-* CD-HIT at 90 % leaves families of 70-89 % identical synthetic analogues in the pool; random sampling keeps their share.
