@@ -1,8 +1,8 @@
-"""Rebuild raw_data/dbaasp_datasets_corrected.zip from the DBAASP export pages (script version of dbaasp_data_final.ipynb).
+"""Rebuild raw_data/dbaasp_datasets.zip from the DBAASP export pages (script version of dbaasp_datasets_generation.ipynb).
 
-Reads   data collection/combined_df/peptides *.csv   13 export pages of the DBAASP peptide list
-        data collection/kingdom/peptides *.csv       DBAASP peptide lists per kingdom
-Writes  raw_data/dbaasp_datasets_corrected.zip       by_origin/ by_length_class/ by_domain/ by_kingdom/ by_target_group/
+Reads   data collection/downloaded_datasets/peptides *.csv   13 export pages of the DBAASP peptide list
+        data collection/kingdom-wise_downloaded_natural/peptides *.csv       DBAASP peptide lists per kingdom
+Writes  raw_data/dbaasp_datasets.zip       by_origin/ by_length_class/ by_domain/ by_kingdom/ by_target_group/
                                                      by_target_object/ + manifest.csv   (same layout and columns as the notebook)
         manifest.csv                                 rows per subset (repository root)
 
@@ -13,7 +13,7 @@ The steps are the notebook's, in the same order and with the same labels, so the
   * KINGDOM by matching the ID with the per-kingdom lists (several kingdoms -> joined with ', '; none -> 'Unclassified'); DOMAIN from KINGDOM
   * 12 activity columns from TARGET GROUP (added before the target-group and target-object subsets are written, as in the notebook;
     one difference: an empty TARGET GROUP counts as 0 activities here, the notebook counted it as one activity called "nan")
-Usage:  python "data collection/build_subsets.py"  [--out <zip>]
+Usage:  python "data collection/build_datasets.py"  [--out <zip>]
 """
 import argparse
 import io
@@ -52,10 +52,10 @@ ACTIVITY_LABELS = {"Gram+": "antibacterial_gram_pos", "Gram-": "antibacterial_gr
                    "Mammalian Cell": "mammalian_cytotoxic"}
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--out", default=str(ROOT / "raw_data" / "dbaasp_datasets_corrected.zip"))
+parser.add_argument("--out", default=str(ROOT / "raw_data" / "dbaasp_datasets.zip"))
 args = parser.parse_args()
 
-df = pd.concat([pd.read_csv(HERE / "combined_df" / p) for p in PAGES], ignore_index=True)
+df = pd.concat([pd.read_csv(HERE / "downloaded_datasets" / p) for p in PAGES], ignore_index=True)
 print(f"{len(df):,} rows, {df['ID'].nunique():,} distinct IDs, {int(df.duplicated().sum()):,} exact duplicate rows")
 
 # tokenised target group (text list, as the notebook stores it)
@@ -80,7 +80,7 @@ df["Length_Class"] = np.select([(L >= 2) & (L <= 9), (L >= 10) & (L <= 24), (L >
 id_to_kingdoms = {}
 for kingdom, files in KINGDOM_FILES.items():
     for f in files:
-        for pid in pd.read_csv(HERE / "kingdom" / f)["ID"]:
+        for pid in pd.read_csv(HERE / "kingdom-wise_downloaded_natural" / f)["ID"]:
             id_to_kingdoms.setdefault(pid, []).append(kingdom)
 df["KINGDOM"] = df["ID"].map(lambda pid: ", ".join(id_to_kingdoms.get(pid, [])))
 df.loc[df["KINGDOM"] == "", "KINGDOM"] = "Unclassified"

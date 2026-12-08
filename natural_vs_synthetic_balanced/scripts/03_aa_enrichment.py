@@ -1,7 +1,7 @@
 """Balanced step 3 - amino acid enrichment of Natural and of each Synthetic sample against two backgrounds (run 01_sample.py first).
 
 Test: the official Composition Profiler (v2.0), 20 amino acids,
-10,000 random relabelings of whole sequences, two-tailed, Bonferroni alpha = 0.05 / 20 = 0.0025, seed 1 for every run.
+10,000 random relabelings of whole sequences, two-tailed, significant if p < 0.0025 (0.05 shared over the 20 amino acids), seed 1 for every run.
 Natural is run once per background (its query does not change); each of the 10 Synthetic samples is run per background.
 Runs in parallel (4 processes); about 5 minutes.
 Setup (once):  git clone https://github.com/vvacic/cprofiler  &&  pip install -e cprofiler

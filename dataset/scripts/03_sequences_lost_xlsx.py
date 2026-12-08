@@ -17,7 +17,7 @@ xala = pd.read_csv(DELIV / "tables" / "x_to_alanine_counts.csv", index_col=0)
 meta = pd.read_csv(DELIV / "tables" / "peptide_metadata.csv")
 
 # peptides of the delivered files that carried an X in the raw data
-zf = zipfile.ZipFile(DELIV.parent / "raw_data" / "dbaasp_datasets_corrected.zip")
+zf = zipfile.ZipFile(DELIV.parent / "raw_data" / "dbaasp_datasets.zip")
 raw = pd.concat([pd.read_csv(io.BytesIO(zf.read(f"by_origin/{o}.csv"))) for o in ("Natural", "Synthetic")])
 raw_seq = dict(zip("DBAASP_" + raw["ID"].astype(str), raw["SEQUENCE"].astype(str).str.upper()))
 had_x = meta[meta["ID"].map(lambda i: "X" in raw_seq[i])]

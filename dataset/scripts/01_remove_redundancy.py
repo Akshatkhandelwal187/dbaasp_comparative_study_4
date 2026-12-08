@@ -1,6 +1,6 @@
 """Dataset step 1 - one AMP dataset (Natural + Synthetic) after CD-HIT, 90 % identity, with an exact loss count.
 
-Starts from the untouched raw data (raw_data/dbaasp_datasets_corrected.zip, by_origin/*.csv) and nothing in the
+Starts from the untouched raw data (raw_data/dbaasp_datasets.zip, by_origin/*.csv) and nothing in the
 repository outside dataset/ is modified.
 
   1. cleaning (per origin): exact duplicate rows, multi-chain entries and all-X sequences are removed, then the X rules below
@@ -34,7 +34,7 @@ from pathlib import Path
 import pandas as pd
 
 DELIV = Path(__file__).resolve().parent.parent
-RAW_ZIP = DELIV.parent / "raw_data" / "dbaasp_datasets_corrected.zip"
+RAW_ZIP = DELIV.parent / "raw_data" / "dbaasp_datasets.zip"
 CDHIT_DIR = DELIV / "cdhit"
 IDENTITY, MIN_LEN = 0.9, 10          # peptides shorter than MIN_LEN are not clustered
 MIN_REAL = 3                         # a peptide needs at least this many real (non-X) amino acids
