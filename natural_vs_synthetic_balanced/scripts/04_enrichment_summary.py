@@ -1,12 +1,12 @@
 """Balanced step 4 - summary table and figure of the enrichment over the 10 draws (run 03_aa_enrichment.py first).
 
-Reads   tables/aa_enrichment_by_draw.csv, ../deliverables/tables/aa_enrichment.csv (the full 9,164 Synthetic set, for reference)
+Reads   tables/aa_enrichment_by_draw.csv
 Writes  tables/aa_enrichment_summary.csv   per background x amino acid: Natural effect, p and result; Synthetic sample effect
                                            mean / min / max over the draws, number of draws significant (and in which direction),
-                                           largest p over the draws; the full Synthetic set's effect and result
-        figures/amino_acid_enrichment.png  2 x 2 panels like the deliverables figure. Natural: bar = effect, number = p-value.
+                                           largest p over the draws
+        figures/amino_acid_enrichment.png  2 x 2 panels (rows Natural / Synthetic, columns the two backgrounds). Natural: bar = effect, number = p-value.
                                            Synthetic: bar = mean over the 10 draws, whisker = min-max, number = draws significant
-                                           (of 10), black tick = full Synthetic set (9,164). Gray = not significant (in no draw).
+                                           (of 10). Gray = not significant (in no draw).
 """
 from pathlib import Path
 
@@ -19,8 +19,6 @@ from matplotlib.colors import LinearSegmentedColormap
 
 HERE = Path(__file__).resolve().parent.parent
 t = pd.read_csv(HERE / "tables" / "aa_enrichment_by_draw.csv")
-full = pd.read_csv(HERE.parent / "deliverables" / "tables" / "aa_enrichment.csv")
-full = full[full["origin"] == "Synthetic"].set_index(["background", "amino_acid"])
 n_draws = t["draw"].max()
 
 rows = []
@@ -34,12 +32,11 @@ for (bg, aa), g in t.groupby(["background", "amino_acid"]):
                  "Synthetic_sample_effect_max": s["effect"].max(), "Synthetic_sample_n_significant": int(sig.sum()),
                  "Synthetic_sample_n_enriched": int((sig & (s["effect"] > 0)).sum()),
                  "Synthetic_sample_n_depleted": int((sig & (s["effect"] < 0)).sum()),
-                 "Synthetic_sample_pvalue_max": s["pvalue"].max(),
-                 "Synthetic_full_effect": full.loc[(bg, aa), "effect"], "Synthetic_full_result": full.loc[(bg, aa), "result"]})
+                 "Synthetic_sample_pvalue_max": s["pvalue"].max()})
 summ = pd.DataFrame(rows)
 summ.to_csv(HERE / "tables" / "aa_enrichment_summary.csv", index=False)
 pd.set_option("display.width", 250)
-print(summ.drop(columns=["Natural_result", "Synthetic_full_result"]).to_string(index=False))
+print(summ.drop(columns=["Natural_result"]).to_string(index=False))
 
 # ---------------------------------------------------------------- figure
 AA_ORDER = "RKDENQHPYWSTGAMCFLVI"
@@ -66,7 +63,6 @@ for c, bg in enumerate(("SwissProt", "Non-AMP")):
                 sig = k > 0
                 lo, hi = row["Synthetic_sample_effect_min"], row["Synthetic_sample_effect_max"]
                 ax.plot([i, i], [lo, hi], color=INK2, linewidth=1.1, zorder=5)
-                ax.plot([i - 0.36, i + 0.36], [row["Synthetic_full_effect"]] * 2, color=INK, linewidth=1.6, zorder=6)
                 label, ytop, ybot = f"{k}/{n_draws}", max(hi, v), min(lo, v)
             ax.bar(i, v, width=0.72, color=HYDRO(i / 19) if sig else NS_GRAY, alpha=1 if (origin == "Natural" or k == n_draws or not sig) else 0.45,
                    zorder=3)
@@ -92,8 +88,8 @@ for ax in axes[1]:
     ax.set_xticks(range(20))
     ax.set_xticklabels(list(AA_ORDER), fontsize=11)
 fig.text(0.07, 0.965, "Amino acid enrichment: Natural vs size-matched Synthetic samples", fontsize=14, fontweight="bold", va="top")
-fig.text(0.07, 0.935, "Natural: number = p-value.   Synthetic: bar = mean of the draws, whisker = min-max, number = draws significant, "
-         "black tick = full Synthetic set (9,164).\nPale bar = significant in some draws only; gray = in none.   "
+fig.text(0.07, 0.935, "Natural: number = p-value.   Synthetic: bar = mean of the draws, whisker = min-max, number = draws significant.\n"
+         "Pale bar = significant in some draws only; gray = in none.   "
          "Significant: p < 0.05/20.", fontsize=8.8, color=INK2, va="top")
 fig.text(0.07, 0.06, "hydrophilic  →  hydrophobic (Kyte-Doolittle order)", fontsize=9, color=INK2)
 fig.savefig(HERE / "figures" / "amino_acid_enrichment.png")

@@ -1,12 +1,12 @@
 """Balanced step 3 - amino acid enrichment of Natural and of each Synthetic sample against two backgrounds (run 01_sample.py first).
 
-Same test as ../deliverables/scripts/04_aa_enrichment.py: the official Composition Profiler (v2.0), 20 amino acids,
+Test: the official Composition Profiler (v2.0), 20 amino acids,
 10,000 random relabelings of whole sequences, two-tailed, Bonferroni alpha = 0.05 / 20 = 0.0025, seed 1 for every run.
 Natural is run once per background (its query does not change); each of the 10 Synthetic samples is run per background.
 Runs in parallel (4 processes); about 5 minutes.
 Setup (once):  git clone https://github.com/vvacic/cprofiler  &&  pip install -e cprofiler
 
-Reads   fasta/natural.fasta, fasta/synthetic_draw01-10.fasta, ../deliverables/background/*.fasta
+Reads   fasta/natural.fasta, fasta/synthetic_draw01-10.fasta, ../dataset/background/*.fasta
 Writes  tables/aa_enrichment_by_draw.csv   background, query (Natural | Synthetic), draw (0 = Natural), amino acid,
                                            frequencies, effect (fractional difference), p-value, result
 """
@@ -21,7 +21,7 @@ from cprofiler.fasta import Fasta
 from cprofiler.profile import CompositionProfiler
 
 HERE = Path(__file__).resolve().parent.parent
-BG_DIR = HERE.parent / "deliverables" / "background"
+BG_DIR = HERE.parent / "dataset" / "background"
 BACKGROUNDS = {"SwissProt": BG_DIR / "swissprot51_5k.fasta", "Non-AMP": BG_DIR / "pepbench_nonamp_background.fasta"}
 N_DRAWS, ITERATIONS, ALPHA = 10, 10000, 0.05
 alphabet = AminoAcid.get_order("alpha")
